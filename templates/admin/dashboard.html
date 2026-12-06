@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}لوحة المدير{% endblock %}
+{% block content %}
+<h1>لوحة تحكم المدير</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin_students') }}"><div class="num">{{ stats.students }}</div><div class="label">طالب</div></a>
+  <a class="stat" href="{{ url_for('admin_teachers') }}"><div class="num">{{ stats.teachers }}</div><div class="label">مدرس</div></a>
+  <a class="stat" href="{{ url_for('admin_classes') }}"><div class="num">{{ stats.classes }}</div><div class="label">فصل</div></a>
+  <a class="stat" href="{{ url_for('admin_subjects') }}"><div class="num">{{ stats.subjects }}</div><div class="label">مادة</div></a>
+</div>
+{% include "_announcements.html" %}
+{% endblock %}

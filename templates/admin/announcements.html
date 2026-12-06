@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}الإعلانات{% endblock %}
+{% block content %}
+<h1>إدارة الإعلانات</h1>
+
+<section class="card">
+  <h2>نشر إعلان جديد</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>العنوان
+      <input name="title" required>
+    </label>
+    <label>النص
+      <textarea name="body" required></textarea>
+    </label>
+    <button class="btn">نشر</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>الإعلانات المنشورة ({{ items|length }})</h2>
+  {% for a in items %}
+    <div class="announcement">
+      <h3>{{ a['title'] }}</h3>
+      <p>{{ a['body'] }}</p>
+      <small>{{ a['created_at'][:10] }}</small>
+      <form method="post" action="{{ url_for('admin_delete_announcement', aid=a['id']) }}" class="inline"
+            onsubmit="return confirm('حذف الإعلان؟')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn small danger">حذف</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="muted">لا توجد إعلانات.</p>
+  {% endfor %}
+</section>
+{% endblock %}

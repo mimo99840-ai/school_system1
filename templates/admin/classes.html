@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}الفصول{% endblock %}
+{% block content %}
+<h1>إدارة الفصول</h1>
+
+<section class="card">
+  <h2>إضافة فصل</h2>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>اسم الفصل
+      <input name="name" required placeholder="مثال: الصف الثالث">
+    </label>
+    <button class="btn">إضافة</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>الفصول ({{ classes|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>الفصل</th><th>الطلاب</th><th>المواد</th><th></th></tr></thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ c['name'] }}</td>
+          <td>{{ c['students_count'] }}</td>
+          <td>{{ c['subjects_count'] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_delete_class', cid=c['id']) }}" class="inline"
+                  onsubmit="return confirm('حذف الفصل سيحذف موادّه أيضًا. متأكد؟')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn small danger">حذف</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">لا توجد فصول بعد</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

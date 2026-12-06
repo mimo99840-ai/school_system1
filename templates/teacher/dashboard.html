@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}لوحة المدرس{% endblock %}
+{% block content %}
+<h1>مرحبًا {{ current_user['full_name'] }}</h1>
+
+<h2>موادي</h2>
+<div class="cards" style="margin-bottom:1.2rem">
+  {% for s in subjects %}
+  <section class="card">
+    <h2>{{ s['name'] }}</h2>
+    <p class="muted">{{ s['class_name'] }} — {{ s['students_count'] }} طالب</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('teacher_attendance', subject_id=s['id']) }}">الحضور والغياب</a>
+      <a class="btn secondary" href="{{ url_for('teacher_grades', subject_id=s['id']) }}">الدرجات</a>
+    </div>
+  </section>
+  {% else %}
+  <section class="card"><p class="muted">لم يتم إسناد أي مادة لك بعد. تواصل مع مدير النظام.</p></section>
+  {% endfor %}
+</div>
+
+{% include "_announcements.html" %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'الطلاب' if is_student else 'المدرسون' }}{% endblock %}
+{% block content %}
+<h1>{{ 'إدارة الطلاب' if is_student else 'إدارة المدرسين' }}</h1>
+
+<section class="card">
+  <h2>إضافة {{ 'طالب' if is_student else 'مدرس' }} جديد</h2>
+  <form method="post" class="grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>الاسم الكامل
+      <input name="full_name" required>
+    </label>
+    <label>اسم المستخدم
+      <input name="username" required autocomplete="off" dir="ltr">
+    </label>
+    <label>كلمة المرور (6 أحرف على الأقل)
+      <input type="password" name="password" minlength="6" required autocomplete="new-password" dir="ltr">
+    </label>
+    {% if is_student %}
+    <label>الفصل
+      <select name="class_id">
+        <option value="">— بدون فصل —</option>
+        {% for c in classes %}<option value="{{ c['id'] }}">{{ c['name'] }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button class="btn">إضافة</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>القائمة ({{ users|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>الاسم</th><th>اسم المستخدم</th>
+          {% if is_student %}<th>الفصل</th>{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ u['full_name'] }}</td>
+          <td dir="ltr" style="text-align:right">{{ u['username'] }}</td>
+          {% if is_student %}<td>{{ u['class_name'] or '—' }}</td>{% endif %}
+          <td>
+            <form method="post" action="{{ url_for('admin_delete_user', uid=u['id']) }}" class="inline"
+                  onsubmit="return confirm('متأكد من الحذف؟ سيتم حذف الدرجات والحضور المرتبطة.')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn small danger">حذف</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">لا يوجد بيانات بعد</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

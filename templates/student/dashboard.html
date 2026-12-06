@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}صفحة الطالب{% endblock %}
+{% block content %}
+<h1>مرحبًا {{ current_user['full_name'] }}</h1>
+<p class="muted">الفصل: {{ class_row['name'] if class_row else 'لم يتم تحديد فصل لك بعد' }}</p>
+
+<div class="cards" style="margin-bottom:1.2rem">
+  {% for r in report %}
+  <section class="card">
+    <h2>{{ r.subject['name'] }}</h2>
+    <small>المدرس: {{ r.subject['teacher_name'] or '—' }}</small>
+
+    {% if r.percent is not none %}
+      <p style="margin:.6rem 0 0">
+        المجموع:
+        <span class="badge {{ 'ok' if r.percent >= 50 else 'err' }}">{{ r.percent }}%</span>
+      </p>
+      <div class="progress"><span style="width: {{ r.percent }}%"></span></div>
+      <table>
+        {% for g in r.grades %}
+        <tr><td>{{ g['title'] }}</td><td>{{ '%g' % g['score'] }} / {{ '%g' % g['max_score'] }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">لا توجد درجات بعد.</p>
+    {% endif %}
+
+    <p style="margin-bottom:0">
+      <span class="badge ok">حضور {{ r.attendance['present'] }}</span>
+      <span class="badge warn">تأخر {{ r.attendance['late'] }}</span>
+      <span class="badge err">غياب {{ r.attendance['absent'] }}</span>
+    </p>
+  </section>
+  {% else %}
+  <section class="card"><p class="muted">لا توجد مواد مسجلة لفصلك حتى الآن.</p></section>
+  {% endfor %}
+</div>
+
+{% include "_announcements.html" %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}الحضور — {{ subject['name'] }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← رجوع</a></p>
+<h1>الحضور والغياب: {{ subject['name'] }} <small>({{ subject['class_name'] }})</small></h1>
+
+<section class="card">
+  <form method="get" class="inline-form">
+    <label>التاريخ
+      <input type="date" name="day" value="{{ day }}">
+    </label>
+    <button class="btn secondary">عرض</button>
+  </form>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="day" value="{{ day }}">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>الطالب</th><th>الحالة بتاريخ {{ day }}</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s['full_name'] }}</td>
+            <td class="radios">
+              {% for key, label in statuses.items() %}
+                <label class="radio {{ key }}">
+                  <input type="radio" name="status_{{ s['id'] }}" value="{{ key }}"
+                         {% if current.get(s['id'], 'present') == key %}checked{% endif %}>
+                  {{ label }}
+                </label>
+              {% endfor %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="empty">لا يوجد طلاب في هذا الفصل</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if students %}<p><button class="btn">حفظ الحضور</button></p>{% endif %}
+  </form>
+</section>
+{% endblock %}

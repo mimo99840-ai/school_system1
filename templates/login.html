@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <section class="card login-card">
+    <div class="login-logo">🏫</div>
+    <h1>نظام إدارة المدرسة</h1>
+    <p class="muted">سجّل الدخول للمتابعة</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>اسم المستخدم
+        <input name="username" required autofocus autocomplete="username" dir="ltr">
+      </label>
+      <label>كلمة المرور
+        <input type="password" name="password" required autocomplete="current-password" dir="ltr">
+      </label>
+      <button class="btn block">دخول</button>
+    </form>
+    <details class="demo">
+      <summary>حسابات تجريبية</summary>
+      <table>
+        <tr><td>مدير</td><td dir="ltr">admin / admin123</td></tr>
+        <tr><td>مدرس</td><td dir="ltr">teacher1 / teacher123</td></tr>
+        <tr><td>طالب</td><td dir="ltr">student1 / student123</td></tr>
+      </table>
+    </details>
+  </section>
+</div>
+{% endblock %}

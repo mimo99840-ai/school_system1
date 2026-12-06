@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}الدرجات — {{ subject['name'] }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← رجوع</a></p>
+<h1>الدرجات: {{ subject['name'] }} <small>({{ subject['class_name'] }})</small></h1>
+
+<section class="card">
+  <h2>إضافة / تعديل تقييم</h2>
+  <p class="muted">لو كتبت نفس اسم تقييم موجود، الدرجات الجديدة هتحدّث القديمة. اترك الخانة فاضية لتخطي الطالب.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row">
+      <label>اسم التقييم
+        <input name="title" required placeholder="مثال: اختبار الشهر الأول">
+      </label>
+      <label>الدرجة العظمى
+        <input type="number" name="max_score" value="100" min="1" max="1000" step="0.5" required>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>الطالب</th><th>الدرجة</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s['full_name'] }}</td>
+            <td><input type="number" name="score_{{ s['id'] }}" min="0" step="0.25"></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="empty">لا يوجد طلاب في هذا الفصل</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if students %}<p><button class="btn">حفظ الدرجات</button></p>{% endif %}
+  </form>
+</section>
+
+<section class="card">
+  <h2>سجل الدرجات</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الطالب</th>
+          {% for t in titles %}
+          <th>
+            {{ t['title'] }} <small>(من {{ '%g' % t['max_score'] }})</small>
+            <form method="post" action="{{ url_for('teacher_delete_assessment', subject_id=subject['id']) }}" class="inline"
+                  onsubmit="return confirm('حذف هذا التقييم لكل الطلاب؟')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="title" value="{{ t['title'] }}">
+              <button class="btn small danger" title="حذف التقييم">✕</button>
+            </form>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s['full_name'] }}</td>
+          {% for t in titles %}
+            {% set v = matrix.get((s['id'], t['title'])) %}
+            <td>{{ '%g' % v if v is not none else '—' }}</td>
+          {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td class="empty">لا يوجد طلاب</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if not titles %}<p class="muted">لم يتم تسجيل أي تقييم بعد.</p>{% endif %}
+</section>
+{% endblock %}

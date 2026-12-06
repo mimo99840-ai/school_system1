@@ -1,0 +1,12 @@
+<section class="card">
+  <h2>📢 آخر الإعلانات</h2>
+  {% for a in announcements %}
+    <div class="announcement">
+      <h3>{{ a['title'] }}</h3>
+      <p>{{ a['body'] }}</p>
+      <small>{{ a['created_at'][:10] }}</small>
+    </div>
+  {% else %}
+    <p class="muted">لا توجد إعلانات حاليًا.</p>
+  {% endfor %}
+</section>
